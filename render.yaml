@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: mama-task-bot
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: DEFAULT_TIMEZONE
+        value: Asia/Tashkent
+      - key: DEFAULT_MORNING_TIME
+        value: "08:00"
+      - key: ALLOWED_USER_IDS
+        sync: false
+      - key: RUN_MODE
+        value: webhook
+      - key: WEBHOOK_BASE_URL
+        sync: false
+      - key: WEBHOOK_PATH
+        value: /webhook
+      - key: WEBHOOK_SECRET
+        generateValue: true
+      - key: CRON_SECRET
+        generateValue: true

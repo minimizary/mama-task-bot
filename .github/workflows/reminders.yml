@@ -1,0 +1,26 @@
+name: Send Telegram Task Reminders
+
+on:
+  schedule:
+    # Каждые 10 минут будит бесплатный сервер и проверяет утренние списки и напоминания по времени.
+    # Бот хранит журнал отправок в базе данных, поэтому дубликатов никогда не будет.
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  trigger-reminders:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call reminder endpoint
+        env:
+          APP_URL: ${{ secrets.BOT_APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$APP_URL" ]; then
+            echo "BOT_APP_URL secret is not set"
+            exit 1
+          fi
+          curl -fsSL --retry 3 --retry-delay 10 --max-time 60 \
+            -X POST "${APP_URL%/}/api/send-reminders" \
+            -H "Authorization: Bearer ${CRON_SECRET}"
+          echo ""
